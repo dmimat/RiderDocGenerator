@@ -18,7 +18,7 @@ import java.io.File;
 class StardustXmlUtil {
 
     static Element createChunk(String includeId, Document doc){
-        Element chunk = doc.createElement("chunk");
+        Element chunk = doc.createElement("snippet");
         chunk.setAttribute("id", includeId);
         return chunk;
     }
@@ -51,7 +51,7 @@ class StardustXmlUtil {
         Comment comment = doc.createComment("This topic was generated automatically with the Documentation Generator plugin.");
         Element rootElement = doc.createElement("topic");
         rootElement.setAttribute("xsi:noNamespaceSchemaLocation",
-                "https://resources.jetbrains.com/stardust/topic.v2.xsd");
+                "https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd");
         rootElement.setAttribute("xmlns:xsi",
                 "http://www.w3.org/2001/XMLSchema-instance");
         rootElement.setAttribute("id", topicId);
@@ -91,7 +91,7 @@ class StardustXmlUtil {
         String mainPath = StardustUtil.getRiderDocPath() + "\\topics\\Generated\\";
         if (subfolder != null)
             mainPath = mainPath + subfolder + "\\";
-        saveXmlDocumentToFile(topic, mainPath + topic.getDocumentElement().getAttribute("id") + ".xml");
+        saveXmlDocumentToFile(topic, mainPath + topic.getDocumentElement().getAttribute("id") + ".topic");
     }
 
 }

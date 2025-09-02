@@ -6,6 +6,7 @@ import com.intellij.openapi.keymap.Keymap;
 import com.intellij.openapi.keymap.KeymapUtil;
 import com.intellij.openapi.keymap.ex.KeymapManagerEx;
 import com.intellij.openapi.project.Project;
+import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -39,9 +40,7 @@ public class DumpShortcutsForHelpAction extends AnAction {
         doc.appendChild(rootElement);
 
         Element layoutsElement = doc.createElement("layouts");
-        List<Keymap> sortedKeymaps = Arrays.stream(KeymapManagerEx.getInstanceEx().getAllKeymaps()).sorted(
-                (o1, o2) -> o1.getName().compareToIgnoreCase(o2.getName())
-        ).toList();
+        List<Keymap> sortedKeymaps = getKeymapList();
 
         for (Keymap keymap : sortedKeymaps) {
             if(keymap == null)
@@ -60,6 +59,7 @@ public class DumpShortcutsForHelpAction extends AnAction {
 
         for (String id : registeredActionIds) {
             AnAction action = actionManager.getAction(id);
+
             if (action == null) continue;
             String text = action.getTemplatePresentation().getText();
             if (text == null || text.isEmpty()) text = id;
@@ -94,6 +94,13 @@ public class DumpShortcutsForHelpAction extends AnAction {
         StardustXmlUtil.saveXmlDocumentToFile(doc,StardustUtil.getRiderDocPath() + "\\keymap.xml");
 
        // createKeymaps(activeKeymapIds, registeredActionIds, e.getProject(), actionManager);
+    }
+
+    @NotNull
+    public static List<Keymap> getKeymapList() {
+        return Arrays.stream(KeymapManagerEx.getInstanceEx().getAllKeymaps()).sorted(
+                (o1, o2) -> o1.getName().compareToIgnoreCase(o2.getName())
+        ).toList();
     }
 
     private void createKeymaps(String[] activeKeymapIds, String[] registeredActionIds, Project pjt, ActionManagerEx actionManager) {

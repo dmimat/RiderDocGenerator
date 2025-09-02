@@ -11,8 +11,8 @@ public class StardustUtil {
 
     public static String getRiderDocPath() {
         if (PlatformUtils.isRider())
-            return "C:\\DocSource\\help-sources\\rider";
-        return "C:\\DocSource\\help-sources\\intellij-platform";
+            return "C:\\DocSource\\help-sources-wrs\\rider";
+        return "C:\\DocSource\\help-sources-wrs\\intellij-platform";
 
 //        FileChooserDescriptor descriptor = new FileChooserDescriptor(false, true, false, false, false, false);
 //        descriptor.setDescription("Select Rider documentation root");
@@ -36,7 +36,8 @@ public class StardustUtil {
             put("Open Bracket", "[");
             put("Close Bracket", "]");
             put("Comma", ",");
-            put("+NumPad -", "+NumPad Minus");
+            put("NumPad -", "NumPad Minus");
+            put("NumPad +", "NumPad Plus");
             put("Button4 Click", "Mouse Back");
             put("Button5 Click", "Mouse Forward");
             put("Back Quote", "'");
@@ -51,7 +52,7 @@ public class StardustUtil {
         if (!keymapName.contains("OS")) return normalized;
 
         Map<String, String> replacementsIos = new HashMap<String, String>() {{
-            put("+", " "); // ⇧
+            put("+", " ");
             put("Shift", Character.toString((char) 8679)); // ⇧
             put("Ctrl", Character.toString((char) 8963)); // ⌃
             put("Meta", Character.toString((char) 8984)); // ⌘
@@ -60,6 +61,7 @@ public class StardustUtil {
         for (Map.Entry<String, String> entry : replacementsIos.entrySet()) {
             normalized = normalized.replace(entry.getKey(), entry.getValue());
         }
+
         return normalized;
     }
 
