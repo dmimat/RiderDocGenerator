@@ -1,71 +1,59 @@
 plugins {
     id 'java'
-    id 'org.jetbrains.intellij' version '1.13.3'
+    id 'org.jetbrains.intellij.platform'
 }
 
-apply plugin: 'org.jetbrains.intellij'
 group 'RiderDocGenerator'
 version '1.0'
+
 repositories {
     mavenCentral()
-    maven{ url "https://www.jetbrains.com/intellij-repository/snapshots"}
-    maven{ url "https://cache-redirector.jetbrains.com/intellij-dependencies"}
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
-intellij {
-    version = '2025.1.1'
-    type = 'RD'
-    updateSinceUntilBuild = false
-}
+// Resolve the local Rider installation path.
+// Override with:  -PideDir=C:\\Path\\To\\Rider
+//           or:   set IDE_DIR / RIDER_HOME environment variable
+def ideDirProp = project.findProperty('ideDir')
+def ideDirEnv  = System.getenv('IDE_DIR')
+def riderHome  = System.getenv('RIDER_HOME')
+def defaultPath2 = "C:/Users/${System.getProperty('user.name')}/AppData/Local/Programs/Rider 2"
+def defaultPath  = "C:/Users/${System.getProperty('user.name')}/AppData/Local/Programs/Rider"
+def resolvedIdeDir = ideDirProp ?: ideDirEnv ?: riderHome ?: (new File(defaultPath2).exists() ? defaultPath2 : (new File(defaultPath).exists() ? defaultPath : null))
 
-runIde {
-    // Configure which IDE to run. By default, the Gradle IntelliJ Plugin will download and run
-    // a managed IDE matching the `intellij { version = ... }` above.
-    // To run a locally installed IDE (e.g., Rider), provide one of:
-    //   - Gradle property:  -PideDir=C:\\Path\\To\\Your\\IDE
-    //   - Environment var:  IDE_DIR=C:\\Path\\To\\Your\\IDE
-    //   - Environment var:  RIDER_HOME=C:\\Path\\To\\Rider (preferred when installed via Toolbox)
-    // Note: Pointing to a local Rider 2025.1 installation may trigger a classloader issue on some setups.
-    //       If you hit that, remove the override and use the managed IDE instead.
-    def ideDirProp = project.findProperty('ideDir')
-    def ideDirEnv = System.getenv('IDE_DIR')
-    def riderHomeEnv = System.getenv('RIDER_HOME')
-    def resolvedIdeDir = ideDirProp ? ideDirProp.toString() : (ideDirEnv ? ideDirEnv.toString() : (riderHomeEnv ? riderHomeEnv.toString() : null))
-    if (resolvedIdeDir) {
-        ideDir = file(resolvedIdeDir)
-        println "runIde: using local IDE at ${resolvedIdeDir}"
-    } else {
-        println "runIde: using Gradle plugin-managed IDE (no ideDir override provided)"
+if (resolvedIdeDir == null) {
+    throw new GradleException(
+        "Cannot locate a local Rider installation.\n" +
+        "Please pass -PideDir=C:\\\\Path\\\\To\\\\Rider, or set the RIDER_HOME / IDE_DIR environment variable."
+    )
+}
+println "Using local Rider at: ${resolvedIdeDir}"
+
+dependencies {
+    intellijPlatform {
+        local resolvedIdeDir
     }
-    jvmArgs("-Dkeymap.current.os.only=false")
 }
 
-tasks.register('runRider', org.jetbrains.intellij.tasks.RunIdeTask) {
-    group = 'intellij'
-    description = 'Run plugin in Rider. Uses -PideDir, IDE_DIR, RIDER_HOME, or common default path.'
-    def ideDirProp = project.findProperty('ideDir')
-    def ideDirEnv = System.getenv('IDE_DIR')
-    def riderHomeEnv = System.getenv('RIDER_HOME')
-    def candidate = ideDirProp ?: ideDirEnv ?: riderHomeEnv
-    if (candidate == null) {
-        def defaultPath = "C:/Users/${System.getProperty('user.name')}/AppData/Local/Programs/Rider"
-        if (new File(defaultPath).exists()) {
-            candidate = defaultPath
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '262.0'
         }
     }
-    if (candidate != null) {
-        ideDir = file(candidate)
-        println "runRider: using local Rider at ${candidate}"
-    } else {
-        println "runRider: could not locate Rider automatically. Please pass -PideDir=PATH_TO_RIDER or set RIDER_HOME/IDE_DIR."
-    }
+    buildSearchableOptions = false
+}
+
+tasks.named('runIde') {
     jvmArgs("-Dkeymap.current.os.only=false")
 }

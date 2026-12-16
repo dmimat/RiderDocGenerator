@@ -1,6 +1,4 @@
-import com.intellij.openapi.actionSystem.AnAction;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.Shortcut;
+import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.actionSystem.ex.ActionManagerEx;
 import com.intellij.openapi.actionSystem.ex.QuickListsManager;
 import com.intellij.openapi.keymap.Keymap;
@@ -17,7 +15,9 @@ import java.util.*;
 public class DumpMainMenuActionsAction extends AnAction {
 
     public static List<Object[]> getMainMenuPaths() {
-        Group rootGroup = ActionsTreeUtil.createMainGroup(null, null, QuickListsManager.getInstance().getAllQuickLists());
+        ActionManager am = ActionManager.getInstance();
+        ActionGroup mainMenu = (ActionGroup) am.getAction(IdeActions.GROUP_MAIN_MENU);
+        Group rootGroup = ActionsTreeUtil.createGroup(mainMenu, ActionsTreeUtil.getMainMenuTitle(), null, true, null, false);
         List<Object[]> result = new ArrayList<>();
         for (Object group : rootGroup.getChildren()) {
             if (Objects.equals(group.toString(), ActionsTreeUtil.getMainMenuTitle()))
