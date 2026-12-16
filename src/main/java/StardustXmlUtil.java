@@ -1,29 +1,37 @@
+import com.intellij.openapi.diagnostic.Logger;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Created by Dmitry.Matveev on 27-Jan-17.
  */
-class StardustXmlUtil {
+final class StardustXmlUtil {
 
-    static Element createChunk(String includeId, Document doc){
+    private static final Logger LOG = Logger.getInstance(StardustXmlUtil.class);
+
+    private StardustXmlUtil() {
+    }
+
+    static Element createChunk(String includeId, Document doc) {
         Element chunk = doc.createElement("snippet");
         chunk.setAttribute("id", includeId);
         return chunk;
     }
 
-    static Element createInclude(String src, String includeId, Document doc, Boolean nullable){
+    static Element createInclude(String src, String includeId, Document doc, boolean nullable) {
         Element include = doc.createElement("include");
         include.setAttribute("src", src);
         include.setAttribute("include-id", includeId);
@@ -32,21 +40,19 @@ class StardustXmlUtil {
         return include;
     }
 
-    static Element createLink(String topicId, String text, String anchor, Document doc, boolean nullable){
+    static Element createLink(String topicId, String text, String anchor, Document doc, boolean nullable) {
         Element link = doc.createElement("a");
-        /*if (origin != null && !origin.isEmpty())
-            link.setAttribute("origin", origin);*/
         if (anchor != null && !anchor.isEmpty())
             link.setAttribute("anchor", anchor);
         link.setAttribute("href", topicId + ".xml");
         if (nullable)
             link.setAttribute("nullable", "true");
-        if(text != null && !text.isEmpty())
+        if (text != null && !text.isEmpty())
             link.appendChild(doc.createTextNode(text));
         return link;
     }
 
-    static Document createTopic(String topicId, String topicTitle){
+    static Document createTopic(String topicId, String topicTitle) {
         Document doc = createXmlDocument();
         Comment comment = doc.createComment("This topic was generated automatically with the Documentation Generator plugin.");
         Element rootElement = doc.createElement("topic");
@@ -61,39 +67,32 @@ class StardustXmlUtil {
         return doc;
     }
 
-    static Document createXmlDocument(){
-        DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder docBuilder = null;
+    static Document createXmlDocument() {
         try {
-            docBuilder = docFactory.newDocumentBuilder();
+            return DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
         } catch (ParserConfigurationException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Cannot create an XML document builder", e);
         }
-        return docBuilder.newDocument();
     }
 
-    static void saveXmlDocumentToFile(Document doc, String path){
+    static void saveXmlDocumentToFile(Document doc, Path path) {
         try {
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
+            Files.createDirectories(path.getParent());
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.INDENT, "yes");
             transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
-            DOMSource source = new DOMSource(doc);
-            StreamResult result = new StreamResult(new File(path));
-            transformer.transform(source, result);
-            System.out.println("XML file generated at " + path);
-        } catch (javax.xml.transform.TransformerException e) {
-            e.printStackTrace();
+            transformer.transform(new DOMSource(doc), new StreamResult(path.toFile()));
+            LOG.info("XML file generated at " + path);
+        } catch (IOException | TransformerException e) {
+            LOG.error("Cannot save " + path, e);
         }
     }
 
-    static void saveTopicToFile(Document topic, String subfolder){
-        String mainPath = StardustUtil.getRiderDocPath() + "\\topics\\Generated\\";
-        if (subfolder != null)
-            mainPath = mainPath + subfolder + "\\";
-        saveXmlDocumentToFile(topic, mainPath + topic.getDocumentElement().getAttribute("id") + ".topic");
+    static void saveTopicToFile(Document topic, String... subfolders) {
+        Path folder = StardustUtil.getDocRoot().resolve("topics").resolve("Generated");
+        for (String subfolder : subfolders) {
+            folder = folder.resolve(subfolder);
+        }
+        saveXmlDocumentToFile(topic, folder.resolve(topic.getDocumentElement().getAttribute("id") + ".topic"));
     }
-
 }
-
-

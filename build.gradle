@@ -3,8 +3,8 @@ plugins {
     id 'org.jetbrains.intellij.platform'
 }
 
-group 'RiderDocGenerator'
-version '1.0'
+group = 'RiderDocGenerator'
+version = '1.0'
 
 repositories {
     mavenCentral()
@@ -14,8 +14,6 @@ repositories {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
@@ -52,6 +50,15 @@ intellijPlatform {
         }
     }
     buildSearchableOptions = false
+
+    // ./gradlew verifyPlugin checks for deprecated/internal API usages against the same local Rider
+    pluginVerification {
+        ides {
+            local file(resolvedIdeDir)
+        }
+        // The plugin name contains "Rider"; that only matters for the Marketplace.
+        freeArgs = ['-mute', 'TemplateWordInPluginName,TemplateWordInPluginId']
+    }
 }
 
 tasks.named('runIde') {

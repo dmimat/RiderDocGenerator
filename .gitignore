@@ -66,3 +66,7 @@ idea-sandbox/
 engine/
 /py-sandbox/
 /cl-sandbox/
+
+# JVM heap dumps
+*.hprof
+java_pid*/
