@@ -35,6 +35,8 @@ The doc root is currently hard-coded in `StardustUtil.getDocRoot()`:
 * Rider: `C:\DocSource\help-sources-wrs\rider`
 * Other IDEs: `C:\DocSource\help-sources-wrs\intellij-platform`
 
+Please update them according to your local checkout of the help sources repository.
+
 Existing files are overwritten, so review the result with `git diff` in the help sources repository.
 
 ## Building and running
